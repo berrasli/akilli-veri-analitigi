@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Akıllı Ev Fiyat Tahmin Uygulaması</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Akıllı Ev Fiyat Tahmin Uygulaması</h1>
+
+        <p class="description">
+            Bu uygulama, geçmiş konut verilerinden öğrenen makine öğrenmesi modeli ile
+            girilen ev özelliklerine göre yaklaşık fiyat tahmini yapar.
+        </p>
+
+        <form method="POST">
+            <label>Metrekare</label>
+            <input 
+                type="number" 
+                name="area" 
+                placeholder="Örn: 120" 
+                value="{{ form_data.area }}"
+                required
+            >
+
+            <label>Oda Sayısı</label>
+            <input 
+                type="number" 
+                name="rooms" 
+                placeholder="Örn: 3" 
+                value="{{ form_data.rooms }}"
+                required
+            >
+
+            <label>Bina Yaşı</label>
+            <input 
+                type="number" 
+                name="building_age" 
+                placeholder="Örn: 8" 
+                value="{{ form_data.building_age }}"
+                required
+            >
+
+            <label>Bulunduğu Kat</label>
+            <input 
+                type="number" 
+                name="floor" 
+                placeholder="Örn: 4" 
+                value="{{ form_data.floor }}"
+                required
+            >
+
+            <label>Konum Puanı (1-10)</label>
+            <input 
+                type="number" 
+                name="location_score" 
+                min="1" 
+                max="10" 
+                placeholder="Örn: 7" 
+                value="{{ form_data.location_score }}"
+                required
+            >
+
+            <label>Otopark Var mı?</label>
+            <select name="has_parking">
+                <option value="1" {% if form_data.has_parking == "1" %}selected{% endif %}>Var</option>
+                <option value="0" {% if form_data.has_parking == "0" %}selected{% endif %}>Yok</option>
+            </select>
+
+            <label>Asansör Var mı?</label>
+            <select name="has_elevator">
+                <option value="1" {% if form_data.has_elevator == "1" %}selected{% endif %}>Var</option>
+                <option value="0" {% if form_data.has_elevator == "0" %}selected{% endif %}>Yok</option>
+            </select>
+
+            <button type="submit">Tahmin Yap</button>
+        </form>
+
+        {% if prediction_text %}
+            <div class="result">
+                {{ prediction_text }}
+            </div>
+
+            <div class="selected-values">
+                <h3>Girilen Bilgiler</h3>
+                <p><strong>Metrekare:</strong> {{ form_data.area }} m²</p>
+                <p><strong>Oda Sayısı:</strong> {{ form_data.rooms }}</p>
+                <p><strong>Bina Yaşı:</strong> {{ form_data.building_age }}</p>
+                <p><strong>Bulunduğu Kat:</strong> {{ form_data.floor }}</p>
+                <p><strong>Konum Puanı:</strong> {{ form_data.location_score }}</p>
+                <p>
+                    <strong>Otopark:</strong>
+                    {% if form_data.has_parking == "1" %}
+                        Var
+                    {% else %}
+                        Yok
+                    {% endif %}
+                </p>
+                <p>
+                    <strong>Asansör:</strong>
+                    {% if form_data.has_elevator == "1" %}
+                        Var
+                    {% else %}
+                        Yok
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="info-card">
+        <h2>Model Bilgisi</h2>
+        <p>
+            Bu projede Python, Flask, Pandas ve Scikit-learn kullanılmıştır.
+            Model, konut özellikleri ile fiyat arasındaki ilişkiyi öğrenerek tahmin üretir.
+        </p>
+    </div>
+</div>
+
+</body>
+</html>
